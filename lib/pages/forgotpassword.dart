@@ -16,11 +16,11 @@ class ForgotPasswordScreen extends StatefulWidget {
 }
 
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
-  double _height, _width;
+  late double _height, _width;
   String _email = '';
   bool _load = false;
 
-  GlobalKey<FormState> _key = GlobalKey();
+  final GlobalKey<FormState> _key = GlobalKey<FormState>();
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +84,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       borderRadius: BorderRadius.circular(30.0),
       elevation: 10,
       child:TextFormField(
-        onSaved: (input) => _email = input,
+        onSaved: (input) => _email = input ?? '',
         keyboardType: TextInputType.emailAddress,
         cursorColor: Colors.redAccent,
         obscureText: false,
@@ -100,35 +100,36 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Widget button() {
-    return !_load ? RaisedButton(
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30.0)),
+    return !_load ? ElevatedButton(
+      style: ElevatedButton.styleFrom(
+        elevation: 0,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30.0)),
+        padding: EdgeInsets.zero,
+      ),
       onPressed: (){
         RegExp regExp = new RegExp(r'^([a-zA-Z0-9_\-\.]+)@([a-zA-Z0-9_\-\.]+)\.([a-zA-Z]{2,5})$');
         final formstate = _key.currentState;
-        formstate.save();
-        if(_email == null || _email.isEmpty){
-          Scaffold.of(context).showSnackBar(SnackBar(content: Text('Email Cannot be empty')));
+        formstate?.save();
+        if(_email.isEmpty){
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Email Cannot be empty')));
         }else if(!regExp.hasMatch(_email)){
-          Scaffold.of(context).showSnackBar(SnackBar(content: Text('Enter a Valid Email')));
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Enter a Valid Email')));
         }else{
           setState((){_load = true;});
           resetPassword();
         }
       },
-      textColor: Colors.white,
-      padding: EdgeInsets.all(0.0),
       child: Container(
         alignment: Alignment.center,
         width: _width/2,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.all(Radius.circular(20.0)),
           gradient: LinearGradient(
-            colors: <Color>[Colors.orange[200], Colors.pinkAccent],
+            colors: <Color>[Colors.orange[200]!, Colors.pinkAccent],
           ),
         ),
         padding: const EdgeInsets.all(12.0),
-        child: Text('Reset Password',style: TextStyle(fontSize: 15)),
+        child: Text('Reset Password',style: TextStyle(fontSize: 15, color: Colors.white)),
       ),
     ) : Center(
       child: CircularProgressIndicator(),
@@ -140,11 +141,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       await FirebaseAuth.instance.sendPasswordResetEmail(email: _email);
       setState((){_load = false;});
       print("Sending email");
-      Scaffold.of(context).showSnackBar(SnackBar(content: Text('Reset password link sent to registered email')));
-    }catch(e){
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Reset password link sent to registered email')));
+    } on FirebaseAuthException catch(e){
       setState((){_load = false;});
       print(e.message);
-      Scaffold.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message ?? 'Error')));
     }
   }
 

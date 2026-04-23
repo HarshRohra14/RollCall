@@ -1,11 +1,31 @@
-import 'package:Attendance/pages/forgotpassword.dart';
-import 'package:Attendance/pages/home.dart';
-import 'package:Attendance/pages/login.dart';
-import 'package:Attendance/pages/splashscreen.dart';
+import 'package:attendance/pages/forgotpassword.dart';
+import 'package:attendance/pages/home.dart';
+import 'package:attendance/pages/login.dart';
+import 'package:attendance/pages/splashscreen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:firebase_core/firebase_core.dart';
 
-void main() => runApp(MyApp());
+import 'package:flutter/foundation.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  if (kIsWeb) {
+    await Firebase.initializeApp(
+      options: const FirebaseOptions(
+        apiKey: "AIzaSyAIICDATKkV-im3P37Uydblwx57WUY4SK4",
+        appId: "1:1099071658085:web:2945d8c8f7b6c71acb4e8c",
+        messagingSenderId: "1099071658085",
+        projectId: "attend-track-c9c82",
+        authDomain: "attend-track-c9c82.firebaseapp.com",
+        storageBucket: "attend-track-c9c82.firebasestorage.app",
+      ),
+    );
+  } else {
+    await Firebase.initializeApp();
+  }
+  runApp(MyApp());
+}
 
 class MyApp extends StatelessWidget {
   @override

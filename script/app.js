@@ -4,11 +4,11 @@ var bodyParser = require('body-parser');
 var admin = require("firebase-admin");
 
 var urlencodedParser = bodyParser.urlencoded({ extended: false })
-var serviceAccount = require("./attendance-ede17-firebase-adminsdk-x25in-f45c03857e");
+var serviceAccount = require("./attend-track-c9c82-firebase-adminsdk-fbsvc-2c2dfa0b59.json");
 
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
-  databaseURL: "https://attendance-ede17.firebaseio.com"
+  databaseURL: "https://attend-track-c9c82.firebaseio.com"
 });
 
 app.post('/adduser', urlencodedParser, function(req, res){

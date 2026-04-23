@@ -5,14 +5,13 @@ import 'package:intl/intl.dart';
 class MarkAttendance extends StatelessWidget {
 
   final String code, uid;
-  final List students;
+  final List<dynamic> students;
   const MarkAttendance({
-    Key key,
-    @required this.code,
-    @required this.uid,
-    @required this.students,
+    Key? key,
+    required this.code,
+    required this.uid,
+    required this.students,
   }) : super(key : key);
-
 
   @override
   Widget build(BuildContext context) {
@@ -25,12 +24,12 @@ class MarkAttendance extends StatelessWidget {
 class MarkAttendanceScreen extends StatefulWidget {
 
   final String code, uid;
-  final List students;
+  final List<dynamic> students;
   const MarkAttendanceScreen({
-    Key key,
-    @required this.code,
-    @required this.uid,
-    @required this.students,
+    Key? key,
+    required this.code,
+    required this.uid,
+    required this.students,
   }) : super(key : key);
 
   @override
@@ -39,32 +38,32 @@ class MarkAttendanceScreen extends StatefulWidget {
 
 class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
 
-  List<bool> present;
-  double _height, _width;
-  GlobalKey<FormState> _key = GlobalKey();
+  late List<bool> present;
+  late double _height, _width;
+  final GlobalKey<FormState> _key = GlobalKey<FormState>();
   DateTime now = DateTime.now();
-  String formattedDate, hrs = '1';
-  var db, batch;
+  late String formattedDate;
+  String hrs = '1';
+  late FirebaseFirestore db;
+  late WriteBatch batch;
   bool _load = false, _submitted = false;
 
   @override
   void initState() {
     super.initState();
     try {
-      db = Firestore.instance;
+      db = FirebaseFirestore.instance;
       batch = db.batch();
       formattedDate = DateFormat('dd-MM-yyyy – kk:mm').format(now);
       widget.students.sort();
-      present = new List(widget.students.length);
+      present = List.filled(widget.students.length, false);
 
       for (var i = 0; i < widget.students.length; i++) {
         present[i] = true;
       }
     } catch (e) {
-      print(e.message);
-      Scaffold.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      print(e.toString());
     }
-    
   }
 
   @override
@@ -121,7 +120,7 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
             value: hrs,
             underline: Container(), 
             icon: Icon(Icons.arrow_downward, color: Colors.redAccent,),
-            iconSize: 24.0, // can be changed, default: 24.0
+            iconSize: 24.0, 
             iconEnabledColor: Colors.blue,
             items: <String>['1','2','3','4']
                 .map<DropdownMenuItem<String>>((String value) {
@@ -130,10 +129,12 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
                 child: Text("   $value   "),
               );
             }).toList(),
-            onChanged: (String value) {
-              setState(() {
-                hrs = value;
-              });
+            onChanged: (String? value) {
+              if (value != null) {
+                setState(() {
+                  hrs = value;
+                });
+              }
             },
           ),
           ],
@@ -159,30 +160,29 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
     return !_load ? Container(
       alignment: Alignment.center,
       width: _width/2,
-      child: RaisedButton(
-        
-        padding:  EdgeInsets.all(0.0),
-        elevation: 0,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(30.0)
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          padding: EdgeInsets.zero,
+          elevation: 0,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30.0)),
+          backgroundColor: Colors.white,
+          foregroundColor: Colors.white,
         ),
-        color: Colors.white,
         onPressed: (){
           if(!_submitted){
             _submitted = !_submitted;
             markAttendance();
           }else{
-            Scaffold.of(context).showSnackBar(SnackBar(content: Text('Attendance Already Marked!!!!')));
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Attendance Already Marked!!!!')));
           }
         },
-        textColor: Colors.white,
         child: Container(
           alignment: Alignment.center,
           width: _width/2,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.all(Radius.circular(20.0)),
             gradient: LinearGradient(
-              colors: <Color>[Colors.orange[200], Colors.pinkAccent],
+              colors: <Color>[Colors.orange[200]!, Colors.pinkAccent],
             ),
           ),
           padding: const EdgeInsets.all(12.0),
@@ -211,7 +211,7 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
     itemBuilder: (context, index) {
       return Card( 
         child: ListTile(
-        title: Text(widget.students[index]),
+        title: Text(widget.students[index].toString()),
         trailing: present[index] ? new Icon(
           Icons.check,
           color: Colors.redAccent,
@@ -233,31 +233,41 @@ class _MarkAttendanceScreenState extends State<MarkAttendanceScreen> {
   void markAttendance() async{
     try {
       setState((){_load = true;});
-      DocumentSnapshot data =  await db.collection('attendance').document(widget.students[0]).get();
-      int length = data[widget.code]['attendance'].length;
-      if(data[widget.code]['attendance'][length-1]['date'].toString() == formattedDate){
+      DocumentSnapshot data =  await db.collection('attendance').doc(widget.students[0].toString()).get();
+      var dataMap = data.data() as Map<String, dynamic>?;
+      int length = 0;
+      bool alreadyMarked = false;
+      
+      if (dataMap != null && dataMap[widget.code] != null && dataMap[widget.code]['attendance'] != null) {
+        length = dataMap[widget.code]['attendance'].length;
+        if (length > 0 && dataMap[widget.code]['attendance'][length-1]['date'].toString() == formattedDate) {
+          alreadyMarked = true;
+        }
+      }
+      
+      if(alreadyMarked){
         setState((){_load = false;});
-        Scaffold.of(context).showSnackBar(SnackBar(content: Text('Attendance Already Marked!!!!')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Attendance Already Marked!!!!')));
       }else{
         for (var i = 0; i < widget.students.length; i++) {
-          var obj = [{}];
-          obj[0]['date'] = formattedDate;
-          obj[0]['hrs'] = hrs;
-          obj[0]['attendance'] = present[i];
+          var obj = <String,dynamic>{};
+          obj['date'] = formattedDate;
+          obj['hrs'] = hrs;
+          obj['attendance'] = present[i];
 
-          await batch.updateData(
-            db.collection('attendance').document(widget.students[i]),
-            {'${widget.code}.attendance': FieldValue.arrayUnion(obj)}
+          batch.update(
+            db.collection('attendance').doc(widget.students[i].toString()),
+            {'${widget.code}.attendance': FieldValue.arrayUnion([obj])}
           );
         }
         await batch.commit();
         setState((){_load = false;});
-        Scaffold.of(context).showSnackBar(SnackBar(content: Text('Attendance Marked')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Attendance Marked')));
       }
-    } catch (e) {
+    } on FirebaseException catch (e) {
       setState((){_load = false;});
       print(e.message);
-      Scaffold.of(context).showSnackBar(SnackBar(content: Text(e.message)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message ?? 'Error')));
     }
   }
 

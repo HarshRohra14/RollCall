@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -11,8 +10,8 @@ class SplashScreen extends StatefulWidget {
 class SplashScreenState extends State<SplashScreen> with SingleTickerProviderStateMixin {
   var _visible = true;
 
-  AnimationController animationController;
-  Animation<double> animation;
+  late AnimationController animationController;
+  late Animation<double> animation;
 
   startTime() async {
     var _duration = new Duration(seconds: 5);
@@ -21,7 +20,7 @@ class SplashScreenState extends State<SplashScreen> with SingleTickerProviderSta
 
   navigationPage() async {
     SharedPreferences prefs = await SharedPreferences.getInstance();
-    String userId = prefs.getString('userid');
+    String? userId = prefs.getString('userid');
     if (userId != null) {
       Navigator.of(context).pushReplacementNamed('home');
     }else{

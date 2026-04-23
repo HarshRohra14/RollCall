@@ -1,4 +1,4 @@
-name: Attendance
+name: attendance
 description: A new Flutter project.
 
 # The following defines the version and build number for your application.
@@ -14,20 +14,22 @@ description: A new Flutter project.
 version: 1.0.0+1
 
 environment:
-  sdk: ">=2.1.0 <3.0.0"
+  sdk: '>=3.0.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
     
-  intl: ^0.16.1
-  shared_preferences: ^0.5.7
-  firebase_auth: ^0.16.0
-  cloud_firestore: ^0.13.5
-  flutter_launcher_icons: ^0.7.3
-  cupertino_icons: ^0.1.2
+  intl: ^0.20.2
+  shared_preferences: ^2.5.5
+  firebase_auth: ^6.4.0
+  cloud_firestore: ^6.3.0
+  flutter_launcher_icons: ^0.14.4
+  cupertino_icons: ^1.0.9
+  firebase_core: ^4.7.0
 
 dev_dependencies:
+  flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
 
